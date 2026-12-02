@@ -58,7 +58,8 @@ class ComptabiliteController extends Controller
                 ->join('ecritures', 'ecritures.id', '=', 'ecriture_lignes.ecriture_id')
                 ->where('compte_id', $compte->id)
                 ->where('ecritures.date', '<=', $fin->toDateString())
-                ->sum(DB::raw('debit - credit'));
+                ->selectRaw('COALESCE(SUM(debit), 0) - COALESCE(SUM(credit), 0) as solde')
+                ->value('solde');
 
             return $compte;
         });
@@ -78,10 +79,10 @@ class ComptabiliteController extends Controller
 
         $ecritures = Ecriture::with(['journal', 'lignes.compte', 'user'])
             ->whereBetween('date', [$debut->toDateString(), $fin->toDateString()])
-            ->when($request->filled('journal_id'), fn ($q) => $q->where('journal_id', $request->journal_id))
-            ->when($request->filled('origine'), fn ($q) => $q->where('origine', $request->origine))
-            ->when($request->filled('compte_id'), fn ($q) => $q->whereHas('lignes', fn ($l) => $l->where('compte_id', $request->compte_id)))
-            ->when($request->filled('recherche'), fn ($q) => $q->where(fn ($w) => $w->where('libelle', 'like', '%' . $request->recherche . '%')
+            ->when($request->filled('journal_id'), fn($q) => $q->where('journal_id', $request->journal_id))
+            ->when($request->filled('origine'), fn($q) => $q->where('origine', $request->origine))
+            ->when($request->filled('compte_id'), fn($q) => $q->whereHas('lignes', fn($l) => $l->where('compte_id', $request->compte_id)))
+            ->when($request->filled('recherche'), fn($q) => $q->where(fn($w) => $w->where('libelle', 'like', '%' . $request->recherche . '%')
                 ->orWhere('numero', 'like', '%' . $request->recherche . '%')
                 ->orWhere('reference', 'like', '%' . $request->recherche . '%')))
             ->orderBy('date')->orderBy('id')
