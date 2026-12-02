@@ -41,7 +41,7 @@
                                             <div class="form-group ">
                                                 <label  class="control-label">Date</label>
                                                 <div>
-                                                    <input class="form-control" type="date" value="{{$historique->date}}" name="date"  id="date" required>
+                                                    <input class="form-control" type="date" value="{{ old('date', \Carbon\Carbon::parse($historique->date)->format('Y-m-d')) }}" max="{{ date('Y-m-d') }}" name="date"  id="date" required>
                                                 </div>
                                             </div>
                                             <div class="row">

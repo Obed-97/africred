@@ -89,3 +89,43 @@
     
     
 
+
+
+    {{-- Contrôle des montants saisis par rapport à l'encours / l'épargne disponible (le contrôle définitif est fait côté serveur) --}}
+    <script>
+        (function () {
+            function fcfa(n) { return Number(n).toLocaleString('fr-FR') + ' FCFA'; }
+            function val(form, name) { var el = form.querySelector('[name="' + name + '"]'); return el ? (parseInt(el.value, 10) || 0) : 0; }
+
+            document.querySelectorAll('form.js-controle-encours').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    var select = form.querySelector('select[name="credit_id"]');
+                    if (!select || select.selectedIndex < 0) { return; }
+                    var option = select.options[select.selectedIndex];
+                    var message = null;
+
+                    if (form.dataset.type === 'recouvrement' && option.dataset.encours !== undefined) {
+                        var encours = parseInt(option.dataset.encours, 10) || 0;
+                        var montant = val(form, 'recouvrement_jrs') + val(form, 'interet_jrs');
+                        if (montant > 0 && montant > encours) {
+                            message = 'Le montant saisi (' + fcfa(montant) + ") dépasse l'encours du client (" + fcfa(Math.max(0, encours)) + ').';
+                        }
+                    }
+
+                    if (form.dataset.type === 'retrait' && option.dataset.epargne !== undefined) {
+                        var epargne = parseInt(option.dataset.epargne, 10) || 0;
+                        var retrait = val(form, 'retrait');
+                        if (retrait > epargne) {
+                            message = 'Le retrait demandé (' + fcfa(retrait) + ") dépasse l'épargne disponible (" + fcfa(Math.max(0, epargne)) + ').';
+                        }
+                    }
+
+                    if (message) {
+                        e.preventDefault();
+                        if (window.Swal) { Swal.fire({ icon: 'error', title: 'Montant refusé', text: message }); }
+                        else { alert(message); }
+                    }
+                });
+            });
+        })();
+    </script>

@@ -9,6 +9,8 @@ use App\Models\Client;
 use App\Models\Recouvrement;
 use App\Models\Marche;
 use App\Services\Tool;
+use App\Services\EncoursService;
+use App\Exceptions\MontantSuperieurEncoursException;
 use App\Models\User;
 use Carbon\Carbon;
 use Alert;
@@ -164,42 +166,61 @@ class RecouvrementController extends Controller
      */
     public function store(Request $request)
     {
+        $data_credit = explode('|', (string) $request['credit_id']);
+        $creditId = intval($data_credit[0] ?? 0);
 
-        $recouvrement = new Recouvrement;
-        
-        $jour = Carbon::now();
-        
-        $results = $request['credit_id'];
+        if ($erreur = $this->valider($request, [
+            'credit_id'        => 'required',
+            'date'             => 'nullable|date|before_or_equal:today',
+            'recouvrement_jrs' => 'required|integer|min:0',
+            'interet_jrs'      => 'required|integer|min:0',
+            'epargne_jrs'      => 'nullable|integer|min:0',
+            'assurance'        => 'nullable|integer|min:0',
+            'penalite'         => 'nullable|integer|min:0',
+        ], [
+            'date.before_or_equal' => "La date d'enregistrement ne peut pas être dans le futur.",
+        ])) {
+            return $erreur;
+        }
 
-        $data_credit = explode('|', $results);
+        // Date choisie par l'utilisateur (date du jour par défaut)
+        $date = $request->filled('date') ? Carbon::parse($request->date)->toDateString() : Carbon::today()->toDateString();
 
-        $recouInteret = Recouvrement::where('credit_id', $request->credit_id)->sum('interet_jrs');
-        $recouCapital = Recouvrement::where('credit_id', $request->credit_id)->sum('recouvrement_jrs');
+        $service = new EncoursService();
 
+        try {
+            DB::transaction(function () use ($request, $data_credit, $creditId, $date, $service) {
+                // Verrouille le crédit pour éviter deux saisies simultanées qui dépasseraient l'encours
+                $credit = Credit::where('id', $creditId)->lockForUpdate()->firstOrFail();
 
-        $credit = Credit::where('id', $request->credit_id)->first();
+                $encours = $service->encoursCredit($credit);
+                $montant = intval($request->recouvrement_jrs) + intval($request->interet_jrs);
 
-        $encours_actualise = abs((intval($credit->montant_interet)) -
+                if ($montant > 0 && $montant > $encours['encours']) {
+                    throw new MontantSuperieurEncoursException(
+                        "Le montant saisi (" . EncoursService::fcfa($montant) . ") dépasse l'encours du client ("
+                        . EncoursService::fcfa(max(0, $encours['encours'])) . ")."
+                    );
+                }
 
-        (intval($recouInteret) +
-        intval($recouCapital) +
-        intval($request->interet_jrs) +
-        intval($request->recouvrement_jrs)
-        ));
-
-        $recouvrement->create([
-            'user_id'=> auth()->user()->id,
-            'credit_id'=>$data_credit[0],
-            'marche_id'=>$data_credit[1],
-            'type_id'=>$data_credit[3],
-            'date'=>$jour,
-            'encours_actualise'=>$encours_actualise,
-            'interet_jrs'=>$request->interet_jrs,
-            'recouvrement_jrs'=>$request->recouvrement_jrs,
-            'epargne_jrs'=>$request->epargne_jrs,
-            'assurance'=>$request->assurance,
-            'penalite'=>$request->penalite,
-        ]);
+                Recouvrement::create([
+                    'user_id'          => auth()->user()->id,
+                    'credit_id'        => $credit->id,
+                    'marche_id'        => $data_credit[1] ?? $credit->marche_id,
+                    'type_id'          => $data_credit[3] ?? $credit->type_id,
+                    'date'             => $date,
+                    'encours_actualise'=> max(0, $encours['encours'] - $montant),
+                    'interet_jrs'      => intval($request->interet_jrs),
+                    'recouvrement_jrs' => intval($request->recouvrement_jrs),
+                    'epargne_jrs'      => intval($request->epargne_jrs),
+                    'assurance'        => intval($request->assurance),
+                    'penalite'         => intval($request->penalite),
+                ]);
+            });
+        } catch (MontantSuperieurEncoursException $e) {
+            alert()->error('Montant refusé', $e->getMessage());
+            return redirect()->back()->withInput();
+        }
 
         alert()->image('Recouvrement réussi','Le recouvrement a été effectué!','assets/images/money.png','175','175');
 
@@ -253,21 +274,49 @@ class RecouvrementController extends Controller
 
     public function retrait(Request $request)
     {
-        $retrait = new Recouvrement;
-        
-        $results = $request['credit_id'];
+        $data_credit = explode('|', (string) $request['credit_id']);
+        $creditId = intval($data_credit[0] ?? 0);
 
-        $data_credit = explode('|', $results);
+        if ($erreur = $this->valider($request, [
+            'credit_id' => 'required',
+            'date'      => 'nullable|date|before_or_equal:today',
+            'retrait'   => 'required|integer|min:1',
+        ], [
+            'date.before_or_equal' => "La date ne peut pas être dans le futur.",
+        ])) {
+            return $erreur;
+        }
 
-        $retrait->create([
-            'user_id'=>auth()->user()->id,
-            'credit_id'=>$data_credit[0],
-            'marche_id'=>$data_credit[1],
-            'type_id'=>$data_credit[3],
-            'date'=>$request->date,
-            
-            'retrait'=>$request->retrait,
-        ]);
+        $date = $request->filled('date') ? Carbon::parse($request->date)->toDateString() : Carbon::today()->toDateString();
+        $service = new EncoursService();
+
+        try {
+            DB::transaction(function () use ($request, $data_credit, $creditId, $date, $service) {
+                $credit = Credit::where('id', $creditId)->lockForUpdate()->firstOrFail();
+
+                $disponible = $service->epargneDisponible($credit->id);
+
+                if (intval($request->retrait) > $disponible) {
+                    throw new MontantSuperieurEncoursException(
+                        "Le retrait demandé (" . EncoursService::fcfa($request->retrait) . ") dépasse l'épargne disponible du client ("
+                        . EncoursService::fcfa(max(0, $disponible)) . ")."
+                    );
+                }
+
+                Recouvrement::create([
+                    'user_id'   => auth()->user()->id,
+                    'credit_id' => $credit->id,
+                    'marche_id' => $data_credit[1] ?? $credit->marche_id,
+                    'type_id'   => $data_credit[3] ?? $credit->type_id,
+                    'date'      => $date,
+                    'retrait'   => intval($request->retrait),
+                ]);
+            });
+        } catch (MontantSuperieurEncoursException $e) {
+            alert()->error('Retrait refusé', $e->getMessage());
+            return redirect()->back()->withInput();
+        }
+
         alert()->image('Retrait effectué!','Le retrait a été effectué avec succès!','assets/images/salary.png','125','125');
         return redirect()->back();
     }

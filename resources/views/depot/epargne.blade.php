@@ -68,7 +68,7 @@
                                                         <div class="form-group ">
                                                             <label>Date</label>
                                                             <div>
-                                                                <input class="form-control" type="date" name="date"  id="date" required >
+                                                                <input class="form-control" type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
@@ -123,7 +123,7 @@
                                                         <div class="form-group ">
                                                             <label>Date</label>
                                                             <div>
-                                                                <input class="form-control" type="date" name="date"  id="date" required >
+                                                                <input class="form-control" type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>
                                                             </div>
                                                         </div>
                                                         <div class="form-group">

@@ -8,6 +8,9 @@ use App\Models\Credit;
 use App\Models\Marche;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Services\EncoursService;
+use App\Exceptions\MontantSuperieurEncoursException;
 
 class HistoriqueController extends Controller
 {
@@ -115,33 +118,53 @@ class HistoriqueController extends Controller
     {
         $historique = Recouvrement::where('id', $id)->firstOrFail();
 
-        $recouInteret = Recouvrement::where('credit_id', $request->credit_id)->sum('interet_jrs');
-        $recouCapital = Recouvrement::where('credit_id', $request->credit_id)->sum('recouvrement_jrs');
-    
+        if ($erreur = $this->valider($request, [
+            'credit_id'        => 'required|integer',
+            'date'             => 'required|date|before_or_equal:today',
+            'recouvrement_jrs' => 'required|integer|min:0',
+            'interet_jrs'      => 'required|integer|min:0',
+            'epargne_jrs'      => 'nullable|integer|min:0',
+            'assurance'        => 'nullable|integer|min:0',
+        ], [
+            'date.before_or_equal' => "La date d'enregistrement ne peut pas être dans le futur.",
+        ])) {
+            return $erreur;
+        }
 
-        $credit = Credit::where('id', $request->credit_id)->first();
-        
+        $service = new EncoursService();
 
-        $encours_actualise = abs((intval($credit->montant_interet)) -
+        try {
+            DB::transaction(function () use ($request, $historique, $service) {
+                $credit = Credit::where('id', intval($request->credit_id))->lockForUpdate()->firstOrFail();
 
-        (intval($recouInteret) +
-        intval($recouCapital) +
-        intval($request->interet_jrs) +
-        intval($request->recouvrement_jrs)
-        ));
+                // Encours hors ce recouvrement (on le remplace)
+                $exclure = $historique->credit_id == $credit->id ? $historique->id : null;
+                $encours = $service->encoursCredit($credit, $exclure);
+                $montant = intval($request->recouvrement_jrs) + intval($request->interet_jrs);
 
-        $historique->update([
-            
-            'credit_id'=>$request->credit_id,
-            'marche_id'=>$request->marche_id,
-            'date'=>$request->date,
-            'encours_actualise'=>$encours_actualise,
-            'interet_jrs'=>$request->interet_jrs,
-            'recouvrement_jrs'=>$request->recouvrement_jrs,
-            'epargne_jrs'=>$request->epargne_jrs,
-            'assurance'=>$request->assurance,
-        ]);
-        
+                if ($montant > 0 && $montant > $encours['encours']) {
+                    throw new MontantSuperieurEncoursException(
+                        "Le montant saisi (" . EncoursService::fcfa($montant) . ") dépasse l'encours du client ("
+                        . EncoursService::fcfa(max(0, $encours['encours'])) . ")."
+                    );
+                }
+
+                $historique->update([
+                    'credit_id'        => $credit->id,
+                    'marche_id'        => $request->marche_id ?: $credit->marche_id,
+                    'date'             => Carbon::parse($request->date)->toDateString(),
+                    'encours_actualise'=> max(0, $encours['encours'] - $montant),
+                    'interet_jrs'      => intval($request->interet_jrs),
+                    'recouvrement_jrs' => intval($request->recouvrement_jrs),
+                    'epargne_jrs'      => intval($request->epargne_jrs),
+                    'assurance'        => intval($request->assurance),
+                ]);
+            });
+        } catch (MontantSuperieurEncoursException $e) {
+            alert()->error('Montant refusé', $e->getMessage());
+            return redirect()->back()->withInput();
+        }
+
         alert()->image('Modifier','Le recouvrement a été modifié','/assets/images/accept.png','100','100');
 
         return redirect()->route('etat_recouvrement.index');

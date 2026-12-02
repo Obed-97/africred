@@ -61,7 +61,7 @@
                                     </h4>
                                         <div class="modal fade" id="staticBackdrop" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
                                             <div class="modal-dialog" >
-                                                <form action="{{route('recouvrement.store')}}" method="POST" enctype="multipart/form-data">
+                                                <form action="{{route('recouvrement.store')}}" method="POST" enctype="multipart/form-data" class="js-controle-encours" data-type="recouvrement">
                                                     @csrf
                                                 <div class="modal-content">
                                                     <div class="modal-header">
@@ -75,15 +75,15 @@
                                                         <div class="form-group ">
                                                             <label>Date</label>
                                                             <div>
-                                                                <input class="form-control" type="date" name="date"  id="date" required>
+                                                                <input class="form-control" type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
                                                             <label class="control-label">Client</label>
                                                             <select class="form-control select2" name="credit_id" required>
                                                                 @foreach ($credits as $item)
-                                                                <option value="{{$item->id}}|{{$item->marche_id}}|{{$item->montant_interet}}|{{$item->type_id}}">
-                                                                    {{$item->Client['nom_prenom']}} -- {{number_format($item->montant_interet, 0, ',', ' ')}} CFA 
+                                                                <option value="{{$item->id}}|{{$item->marche_id}}|{{$item->montant_interet}}|{{$item->type_id}}" data-encours="{{ $item->encours($item->montant_interet) }}">
+                                                                    {{$item->Client['nom_prenom']}} -- Encours : {{number_format($item->encours($item->montant_interet), 0, ',', ' ')}} CFA 
                                                                 </option>
                                                                @endforeach
                                                             </select>

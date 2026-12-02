@@ -93,6 +93,14 @@
                             </select>
                             
                         </div>
+                            <div class="form-group">
+                                <label>Année</label>
+                                <select class="form-control" name="annee" required>
+                                    @for ($a = date('Y'); $a >= date('Y') - 5; $a--)
+                                        <option value="{{ $a }}">{{ $a }}</option>
+                                    @endfor
+                                </select>
+                            </div>
                             
                         </div>
                         <div class="modal-footer">

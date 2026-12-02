@@ -136,17 +136,23 @@ class AttenteController extends Controller
     {
         $credit = Credit::where('id', $request->deblocage)->firstOrFail();
 
-        $date_deblocage = $request->date_deblocage;
-        $date_fin = Carbon::create($date_deblocage)->addDays($credit->nbre_jrs);
-       
-        $statut = "Accordé";
+        if ($erreur = $this->valider($request, ['date_deblocage' => 'required|date'])) {
+            return $erreur;
+        }
 
-        $credit->update([
-            'date_deblocage'=>$date_deblocage,
-            'date_fin'=>$date_fin,
-            'note'=>$request->note,
-            'statut'=>$statut,
-        ]);
+        $credit->date_deblocage = Carbon::parse($request->date_deblocage)->toDateString();
+        $credit->note = $request->note;
+        $credit->statut = "Accordé";
+
+        if ($credit->estNanoCredit()) {
+            // Nano-crédit : durée saisie librement à la demande
+            $credit->date_fin = Carbon::parse($credit->date_deblocage)->addDays(intval($credit->nbre_jrs))->toDateString();
+        } else {
+            // Crédit classique : 3 mois et 15 jours (105 jours)
+            $credit->appliquerDureeDeblocage();
+        }
+
+        $credit->save();
 
         alert()->image('Crédit accordé!','La demande de crédit a été accordée!','assets/images/accept.png','100','100');
 

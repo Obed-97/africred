@@ -73,7 +73,6 @@ return new class extends Migration
             $table->unsignedBigInteger('nbre_enfant')->nullable();
             $table->unsignedBigInteger('nbre_femme')->nullable();
             $table->string('projet_immobilier')->nullable();
-            $table->string('projet_immobilier')->nullable();
             $table->string('nom_entreprise')->nullable();
             $table->string('type_activite')->nullable();
             $table->date('date_entreprise')->nullable();

@@ -13,6 +13,8 @@ use App\Models\Transfert;
 use Carbon\Carbon;
 use View;
 use Auth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 
 class Controller extends BaseController
@@ -36,5 +38,22 @@ class Controller extends BaseController
         View::Share('transferts', $this->transferts);
         
         View::Share('time', $this->time);
+    }
+
+    /**
+     * Valide la requête ; en cas d'erreur, affiche une alerte SweetAlert et
+     * renvoie la redirection vers le formulaire (sinon null).
+     */
+    protected function valider(Request $request, array $regles, array $messages = [])
+    {
+        $validator = Validator::make($request->all(), $regles, $messages);
+
+        if ($validator->fails()) {
+            alert()->error('Saisie invalide', implode("\n", $validator->errors()->all()));
+
+            return redirect()->back()->withInput()->withErrors($validator);
+        }
+
+        return null;
     }
 }

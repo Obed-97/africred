@@ -145,7 +145,7 @@ class CreditController extends Controller
 
             foreach ($listes as $liste) {
 
-                $encours =  $tool->encours_actualiser($liste->user_id); 
+                $encours =  $tool->encours_actualiser($liste->id); 
 
                 if ($encours > 0){
                     array_push($credits, $liste);
@@ -223,20 +223,11 @@ class CreditController extends Controller
         $frais_deblocage = ($request->montant + 0) * $request->frais_deblocage;
 
         
-        if ($request->montant < 100000) {
-            $nbre_jrs = 50;
-            $montant_par_jour = $montant_interet / $nbre_jrs;
-            $capital_par_jour = $capital / $nbre_jrs;
-            $interet_par_jour = $interet / $nbre_jrs;
-           
-        }
-
-        if($request->montant >= 100000){
-            $nbre_jrs = 60;
-            $montant_par_jour = $montant_interet / $nbre_jrs;
-            $capital_par_jour = $capital / $nbre_jrs;
-            $interet_par_jour = $interet / $nbre_jrs;
-        }
+        // Durée de déblocage : 3 mois et 15 jours (105 jours), voir config/africred.php
+        $nbre_jrs = Credit::dureeDeblocage();
+        $montant_par_jour = $montant_interet / $nbre_jrs;
+        $capital_par_jour = $capital / $nbre_jrs;
+        $interet_par_jour = $interet / $nbre_jrs;
         
   
 
@@ -421,20 +412,11 @@ class CreditController extends Controller
 
         
 
-        if ($request->montant < 100000) {
-            $nbre_jrs = 50;
-            $montant_par_jour = $montant_interet / $nbre_jrs;
-            $capital_par_jour = $capital / $nbre_jrs;
-            $interet_par_jour = $interet / $nbre_jrs;
-           
-        }
-
-        if($request->montant >= 100000){
-            $nbre_jrs = 60;
-            $montant_par_jour = $montant_interet / $nbre_jrs;
-            $capital_par_jour = $capital / $nbre_jrs;
-            $interet_par_jour = $interet / $nbre_jrs;
-        }
+        // Durée de déblocage : 3 mois et 15 jours (105 jours), voir config/africred.php
+        $nbre_jrs = Credit::dureeDeblocage();
+        $montant_par_jour = $montant_interet / $nbre_jrs;
+        $capital_par_jour = $capital / $nbre_jrs;
+        $interet_par_jour = $interet / $nbre_jrs;
 
 
         if ($request->montant <= 500000) {
@@ -496,6 +478,11 @@ class CreditController extends Controller
             'plan_remboursement'=>$request->plan_remboursement,
             'sponsor'=>$request->sponsor,
         ]);
+
+        // Crédit déjà débloqué : l'échéance suit la durée de déblocage (105 jours)
+        if ($credit->date_deblocage) {
+            $credit->update(['date_fin' => Carbon::parse($credit->date_deblocage)->addDays($nbre_jrs)->toDateString()]);
+        }
 
         alert()->image('Fiche envoyée!','Patientez que la demande soit accordée!','assets/images/payment.png','175','175');
        

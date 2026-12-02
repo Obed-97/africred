@@ -93,32 +93,7 @@
          
 
 <div class="main-content">
-    @php
-        $sum_montant = 0;
-        
-        foreach($montant as $m){
-            $sum_montant = $m->montant + $sum_montant ;
-            
-        }
-        
-        $sum_montants = 0;
-        
-        foreach($montants as $ms){
-            $sum_montants = $ms->montant + $sum_montants ;
-            
-        }
-        
-        if($trimestre != 'TRIMESTRE 4'){
-        
-            $sum_montantss = 0;
-        
-            foreach($montantss as $mss){
-                $sum_montantss = $mss->montant + $sum_montantss ;
-                
-            }
-        }
-        
-    @endphp
+
     <div class="page-content">
         <div class="container-fluid">
         <div class="row" >
@@ -166,7 +141,7 @@
                 DE JUILLET, AOÛT ET SEPTEMBRE
                 @elseif($trimestre == 'TRIMESTRE 4')
                 D'OCTOBRE, NOVEMBRE ET DÉCEMBRE
-                @endif
+                @endif {{ $annee }}
                
                 DU RAPPORT À FOURNIR AUX AUTORITÉS DE TUTELLE À LA DATE DU  {{(new DateTime($date_fin))->format('d/m/Y')}}<br><br>
                 
@@ -215,19 +190,7 @@
                                     Nombre total de membres, b&eacute;n&eacute;ficiaires ou clients <br>
                                     Les groupements sont comptés sur base unitaire (1)+(2)
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$clients->count() - $clientss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$clients->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((($clients->count() - ($clients->count() - $clientss->count()))/($clients->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$clients->count() - $clientss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$clients->count() - $clientsss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($clients->count() - $clientsss->count()) -($clients->count() - $clientss->count()))/($clients->count() - $clientsss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['clients']])
                             </tr>
                             <tr>
                                
@@ -236,19 +199,7 @@
                                     Groupement (1) = (a)+(b) <br>
                                    
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$physiques->count() - $physiquess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$physiques->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($physiques->count()) - ($physiques->count() - $physiquess->count())) / ($physiques->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$physiques->count() - $physiquess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$physiques->count() - $physiquesss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($physiques->count() - $physiquesss->count()) - ($physiques->count() - $physiquess->count())) / ($physiques->count() - $physiquesss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                              
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['physiques']])
                             </tr>
                             <tr>
                                
@@ -256,19 +207,7 @@
                                     . Hommes (a) <br>
                                    
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$hommes->count() - $hommess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$hommes->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($hommes->count() ) -($hommes->count() - $hommess->count()))/($hommes->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$hommes->count() - $hommess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$hommes->count() - $hommesss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($hommes->count() - $hommesss->count()) -($hommes->count() - $hommess->count()))/($hommes->count() - $hommesss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-           
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['hommes']])
                                
                             </tr>
                             <tr>
@@ -277,21 +216,7 @@
                                     . Femmes (b) <br>
                                    
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$femmes->count() - $femmess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$femmes->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($femmes->count()) -($femmes->count() - $femmess->count()))/($femmes->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$femmes->count() - $femmess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$femmes->count() - $femmesss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($femmes->count() - $femmesss->count()) -($femmes->count() - $femmess->count()))/($femmes->count() - $femmesss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['femmes']])
                             </tr>
                             <tr>
                                
@@ -301,19 +226,7 @@
                                    
                                 </td>
                                 
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$morales->count() - $moraless->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$morales->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($morales->count() ) -($morales->count() - $moraless->count()))/($morales->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                               
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$morales->count() - $moraless->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$morales->count() - $moralesss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($morales->count() - $moralesss->count()) -($morales->count() - $moraless->count()))/($morales->count() - $moralesss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['morales']])
                                
                             </tr>
                             <tr>
@@ -427,40 +340,13 @@
                                
                                 <td colspan="3">Nombre de membres du CA ou de l'organe équivalent</td>
                                 
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$cas->count() - $cass->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$cas->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($cas->count()) - ($cas->count() - $cass->count()))/($cas->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$ca->count() - $cas->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$ca->count() - $cass->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($ca->count() - $cass->count()) -($ca->count() - $cas->count()))/($ca->count() - $cass->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['ca']])
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3">Nombre de membres de conseil de surveillance</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$surveillants->count() - $surveillantss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$surveillants->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($surveillants->count()) - ($surveillants->count() - $surveillantss->count()))/($surveillants->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                               
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$surveillant->count() - $surveillants->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$surveillant->count() - $surveillantss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($surveillant->count() - $surveillantss->count()) -($surveillant->count() - $surveillants->count()))/($surveillant->count() - $surveillantss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['surveillants']])
                                
                             </tr>
                             <tr>
@@ -483,61 +369,19 @@
                             <tr>
                                
                                 <td colspan="3">Effectif total des employés</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$employes->count() - $employess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$employes->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($employes->count()) - ($employes->count() - $employess->count()))/($employes->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                         
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$employe->count() - $employes->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$employe->count() - $employess->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($employe->count() - $employess->count()) -($employe->count() - $employes->count()))/($employe->count() - $employess->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['employes']])
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3">Dirigeants (fonction de direction ou gérance) dont (1)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$cas->count() - $cass->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$cas->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($cas->count()) - ($cas->count() - $cass->count()))/($cas->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$ca->count() - $cas->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$ca->count() - $cass->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($ca->count() - $cass->count()) -($ca->count() - $cas->count()))/($ca->count() - $cass->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['ca']])
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">- Nationaux</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$cas->count() - $cass->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$cas->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($cas->count()) - ($cas->count() - $cass->count()))/($cas->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$ca->count() - $cas->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$ca->count() - $cass->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($ca->count() - $cass->count()) -($ca->count() - $cas->count()))/($ca->count() - $cass->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['ca']])
                                
                             </tr>
                             <tr>
@@ -552,42 +396,14 @@
                                
                                 <td colspan="3">Autres employés (2) = a+b+c</td>
                                 
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agents->count() - $agentss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agents->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($agents->count()) - ($agents->count() - $agentss->count()))/($agents->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agent->count() - $agents->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agent->count() - $agentss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($agent->count() - $agentss->count()) -($agent->count() - $agents->count()))/($agent->count() - $agentss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['agents']])
                                
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Agents permanents (a)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agents->count() - $agentss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agents->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($agents->count()) - ($agents->count() - $agentss->count()))/($agents->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agent->count() - $agents->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$agent->count() - $agentss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($agent->count() - $agentss->count()) -($agent->count() - $agents->count()))/($agent->count() - $agentss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                             
-                                
-                                @endif
+                                @include('reporting._cellules', ['v' => $ind['agents']])
                                
                             </tr>
                             <tr>
@@ -685,19 +501,7 @@
                             <tr>
                                
                                 <td colspan="3">Nombre total de déposants (1) + (2)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot->count() - $depots->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot->count()) - ($depot->count() - $depots->count()))/($depot->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot->count() - $depots->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot->count() - $depotss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot->count() - $depotss->count()) -($depot->count() - $depots->count()))/($depot->count() - $depotss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif  
+                                @include('reporting._cellules', ['v' => $ind['deposants']])  
                                
                             </tr>
                             <tr>
@@ -706,56 +510,20 @@
                                     Nombre de déposants personnes physiques non membre d'un
                                     groupement (1) = (a)+(b)
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_p->count() - $depot_ps->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_p->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_p->count()) - ($depot_p->count() - $depot_ps->count()))/($depot_p->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_p->count() - $depot_ps->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_p->count() - $depot_pss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_p->count() - $depot_pss->count()) -($depot_p->count() - $depot_ps->count()))/($depot_p->count() - $depot_pss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif  
+                                @include('reporting._cellules', ['v' => $ind['deposants_p']])  
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Hommes (a)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_h->count() - $depot_hs->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_h->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_h->count()) - ($depot_h->count() - $depot_hs->count()))/($depot_h->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_h->count() - $depot_hs->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_h->count() - $depot_hss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_h->count() - $depot_hss->count()) -($depot_h->count() - $depot_hs->count()))/($depot_h->count() - $depot_hss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif  
+                                @include('reporting._cellules', ['v' => $ind['deposants_h']])  
                                
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Femmes (b)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_f->count() - $depot_fs->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_f->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_f->count()) - ($depot_f->count() - $depot_fs->count()))/($depot_f->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_f->count() - $depot_fs->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_f->count() - $depot_fss->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_f->count() - $depot_fss->count()) -($depot_f->count() - $depot_fs->count()))/($depot_f->count() - $depot_fss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif  
+                                @include('reporting._cellules', ['v' => $ind['deposants_f']])  
                                
                                
                             </tr>
@@ -766,31 +534,7 @@
                                     (groupement de personnes physiques, entreprises, associations etc.) (2) <br>
                                    
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_m->count() - $depot_ms->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_m->count()}}" style="text-align:center; color:#696969;"></td>
-                                
-                                @if($depot_m->count() == 0)
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                @else
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_m->count()) - ($depot_m->count() - $depot_ms->count()))/($depot_m->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                @endif
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_m->count() - $depot_ms->count()}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{$depot_m->count() - $depot_mss->count()}}" style="text-align:center; color:#696969;"></td>
-                                @if(($depot_m->count() - $depot_mss->count()) == 0)
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                @else
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format((((($depot_m->count() - $depot_mss->count()) -($depot_m->count() - $depot_ms->count()))/($depot_m->count() - $depot_mss->count())) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                @endif
-                               
-                               
-                               
-                                
-                                @endif  
+                                @include('reporting._cellules', ['v' => $ind['deposants_m']])  
                                
                             </tr>
                             
@@ -829,19 +573,7 @@
                             <tr>
                                
                                 <td colspan="3">Nombre de crédits encours (1) + (2)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit) - count($credits)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit)) - (count($credit) - count($credits)))/(count($credit))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit) - count($credits)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit) - count($creditss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit) - count($creditss)) -(count($credit) - count($credits)))/(count($credit) - count($creditss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif     
+                                @include('reporting._cellules', ['v' => $ind['credits']])     
                                
                             </tr>
                             <tr>
@@ -850,58 +582,19 @@
                                     Nombre de crédits encours sur les personnes physiques non membre d'un
                                     groupement (1) = (a)+(b)
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_p) - count($credit_ps)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_p)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_p)) - (count($credit_p) - count($credit_ps)))/(count($credit_p))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_p) - count($credit_ps)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_p) - count($credit_pss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_p) - count($credit_pss)) -(count($credit_p) - count($credit_ps)))/(count($credit_p) - count($credit_pss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif    
+                                @include('reporting._cellules', ['v' => $ind['credits_p']])    
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Nombre de crédits encours sur les hommes (a)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_h) - count($credit_hs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_h)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_h)) - (count($credit_h) - count($credit_hs)))/(count($credit_h))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_h) - count($credit_hs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_h) - count($credit_hss)}}" style="text-align:center; color:#696969;"></td>
-                               <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_h) - count($credit_hss)) -(count($credit_h) - count($credit_hs)))/(count($credit_h) - count($credit_hss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                @endif   
+                                @include('reporting._cellules', ['v' => $ind['credits_h']])   
                                
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Nombre de crédits encours sur les femmes (b)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_f) - count($credit_fs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_f)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_f)) - (count($credit_f) - count($credit_fs)))/(count($credit_f))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_f) - count($credit_fs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_f) - count($credit_fss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_f) - count($credit_fss)) -(count($credit_f) - count($credit_fs)))/(count($credit_f) - count($credit_fss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif    
+                                @include('reporting._cellules', ['v' => $ind['credits_f']])    
                                
                                
                             </tr>
@@ -912,29 +605,7 @@
                                     (groupement de personnes physiques, entreprises, associations etc.) (2) <br>
                                    
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_m) - count($credit_ms)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_m)}}" style="text-align:center; color:#696969;"></td>
-                                
-                                    @if(count($credit_m) == 0)
-                                    <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                    @else
-                                    <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_m)) - (count($credit_m) - count($credit_ms)))/(count($credit_m))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                    @endif
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_m) - count($credit_ms)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_m) - count($credit_mss)}}" style="text-align:center; color:#696969;"></td>
-                                @if((count($credit_m) - count($credit_mss)) == 0)
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                @else
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_m) - count($credit_mss)) -(count($credit_m) - count($credit_ms)))/(count($credit_m) - count($credit_mss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                @endif
-                                
-                                @endif    
+                                @include('reporting._cellules', ['v' => $ind['credits_m']])    
                                
                             </tr>
                             
@@ -1029,21 +700,7 @@
                             <tr>
                                
                                 <td colspan="3" >Crédits de trésorerie</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="12" value="{{number_format($sum_montant - $sum_montants , 0, ',', ' ')}} CFA" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="12" value="{{number_format($sum_montant , 0, ',', ' ')}} CFA" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="12" value="{{number_format($sum_montant - $sum_montants , 0, ',', ' ')}} CFA" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="12" value="{{number_format($sum_montant - $sum_montantss , 0, ',', ' ')}} CFA" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((($sum_montant - $sum_montantss)-($sum_montant - $sum_montants))/($sum_montant - $sum_montantss))*100 , 0, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif   
+                                @include('reporting._cellules', ['v' => $ind['montant_tresorerie'], 'montant' => true])   
                                
                             </tr>
                             <tr>
@@ -1091,21 +748,7 @@
                             <tr>
                                
                                 <td colspan="3">Nombre de crédits en souffrance (1) + (2)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_r) - count($credit_rs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_r)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_r)) - (count($credit_r) - count($credit_rs)))/(count($credit_r))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_r) - count($credit_rs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_r) - count($credit_rss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_r) - count($credit_rss)) -(count($credit_r) - count($credit_rs)))/(count($credit_r) - count($credit_rss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif   
+                                @include('reporting._cellules', ['v' => $ind['souffrance']])   
                             </tr>
                             <tr>
                                
@@ -1113,61 +756,19 @@
                                     Nombre de crédits en souffrance sur les personnes physiques non membre d'un
                                     groupement (1) = (a)+(b)
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rp) - count($credit_rps)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rp)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rp)) - (count($credit_rp) - count($credit_rps)))/(count($credit_rp))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rp) - count($credit_rps)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rp) - count($credit_rpss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rp) - count($credit_rpss)) -(count($credit_rp) - count($credit_rps)))/(count($credit_rp) - count($credit_rpss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif 
+                                @include('reporting._cellules', ['v' => $ind['souffrance_p']]) 
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Nombre de crédits en souffrance sur les hommes (a)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rh) - count($credit_rhs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rh)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rh)) - (count($credit_rh) - count($credit_rhs)))/(count($credit_rh))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rh) - count($credit_rhs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rh) - count($credit_rhss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rh) - count($credit_rhss)) -(count($credit_rh) - count($credit_rhs)))/(count($credit_rh) - count($credit_rhss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif 
+                                @include('reporting._cellules', ['v' => $ind['souffrance_h']]) 
                                
                             </tr>
                             <tr>
                                
                                 <td colspan="3" class="text-center">. Nombre de crédits en souffrance sur les femmes (b)</td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rf) - count($credit_rfs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rf)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rf)) - (count($credit_rf) - count($credit_rfs)))/(count($credit_rf))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rf) - count($credit_rfs)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rf) - count($credit_rfss)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rf) - count($credit_rfss)) -(count($credit_rf) - count($credit_rfs)))/(count($credit_rf) - count($credit_rfss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                
-                                
-                                @endif 
+                                @include('reporting._cellules', ['v' => $ind['souffrance_f']]) 
                                
                                
                             </tr>
@@ -1178,29 +779,7 @@
                                     (groupement de personnes physiques, entreprises, associations etc.) (2) <br>
                                    
                                 </td>
-                                @if($trimestre == 'TRIMESTRE 4')
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rm) - count($credit_rms)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rm)}}" style="text-align:center; color:#696969;"></td>
-                                
-                                    @if(count($credit_rm) == 0)
-                                    <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                    @else
-                                    <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rm)) - (count($credit_rm) - count($credit_rms)))/(count($credit_rm))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                    @endif
-                                
-                                
-                                @else
-                                
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rm) - count($credit_rms)}}" style="text-align:center; color:#696969;"></td>
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="5" value="{{count($credit_rm) - count($credit_rmss)}}" style="text-align:center; color:#696969;"></td>
-                                @if((count($credit_rm) - count($credit_rmss)) == 0)
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="0,00 %" style="text-align:center; color:#696969;"></td>
-                                @else
-                                <td colspan="1" class="text-center"><input class="input" type="text" size="7" value="{{number_format(((((count($credit_rm) - count($credit_rmss)) -(count($credit_rm) - count($credit_rms)))/(count($credit_rm) - count($credit_rmss))) * 100), 2, ',', ' ')}} %" style="text-align:center; color:#696969;"></td>
-                                @endif
-                                
-                                @endif  
+                                @include('reporting._cellules', ['v' => $ind['souffrance_m']])  
                             </tr>
                             
                         </tbody>

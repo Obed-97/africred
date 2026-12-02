@@ -143,31 +143,11 @@ class SoldeController extends Controller
             $frais_deblocage = ($request->montant + 0) * 0.1;
         }
 
-        if ($request->montant < 100000) {
-            $nbre_jrs = 40;
-        }
-
-        if(100000 <= $request->montant && $request->montant <= 300000){
-            $nbre_jrs = 50;
-        }
-
-        if(300000 < $request->montant && $request->montant <= 500000){
-            $nbre_jrs = 80;
-        }
-
         $montant_interet = ($request->montant + 0) + $interet;
-        
-        if ($request->montant < 100000) {
-            $montant_par_jour = $montant_interet / 40;
-        }
 
-        if(100000 <= $request->montant && $request->montant <= 300000){
-            $montant_par_jour = $montant_interet / 50;
-        }
-
-        if(300000 < $request->montant && $request->montant <= 500000){
-            $montant_par_jour = $montant_interet / 80;
-        }
+        // Durée de déblocage : 3 mois et 15 jours (105 jours), voir config/africred.php
+        $nbre_jrs = Credit::dureeDeblocage();
+        $montant_par_jour = $montant_interet / $nbre_jrs;
        
         $statut = "En attente";
 

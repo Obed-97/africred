@@ -7,6 +7,9 @@ use App\Models\Depot;
 use App\Models\Type_depot;
 use App\Models\Client;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Services\EncoursService;
+use App\Exceptions\MontantSuperieurEncoursException;
 
 class DepotController extends Controller
 {
@@ -220,29 +223,38 @@ class DepotController extends Controller
      */
     public function store(Request $request)
     {
-        $depot = new Depot;
+        $data_client = explode('|', (string) $request['client_id']);
+        $clientId = intval($data_client[0] ?? 0);
 
-        $jour = Carbon::now();
-        
-        $results = $request['client_id'];
+        if ($erreur = $this->valider($request, [
+            'client_id' => 'required',
+            'depot'     => 'required|integer|min:1',
+            'date'      => 'nullable|date|before_or_equal:today',
+        ], [
+            'date.before_or_equal' => "La date ne peut pas être dans le futur.",
+        ])) {
+            return $erreur;
+        }
 
-        $data_client = explode('|', $results);
+        $date = $request->filled('date') ? Carbon::parse($request->date)->toDateString() : Carbon::today()->toDateString();
+        $service = new EncoursService();
 
-        $depots = Depot::where('client_id', $request->client_id)->sum('depot');
-        $retraits = Depot::where('client_id', $request->client_id)->sum('retrait');
+        DB::transaction(function () use ($request, $data_client, $clientId, $date, $service) {
+            Client::where('id', $clientId)->lockForUpdate()->first();
 
-        $solde = abs((intval($depots) + intval($request->depot)) - intval($retraits));
+            $solde = max(0, $service->soldeDepot($clientId) + intval($request->depot));
 
-        $depot->create([
-            'user_id'=>auth()->user()->id,
-            'client_id'=>$data_client[0],
-            'nature'=>$data_client[1],
-            'sexe'=>$data_client[2],
-            'type_depot_id'=>$request->type_depot_id,
-            'date'=>$jour,
-            'depot'=>$request->depot,
-            'solde'=>$solde,
-        ]);
+            Depot::create([
+                'user_id'       => auth()->user()->id,
+                'client_id'     => $clientId,
+                'nature'        => $data_client[1] ?? null,
+                'sexe'          => $data_client[2] ?? null,
+                'type_depot_id' => $request->type_depot_id,
+                'date'          => $date,
+                'depot'         => intval($request->depot),
+                'solde'         => $solde,
+            ]);
+        });
 
         alert()->image('Dépôt effectué!','Le dépôt a été effectué avec succès!','assets/images/jar.png','125','125');
         return redirect()->route('depot.index');
@@ -250,29 +262,51 @@ class DepotController extends Controller
 
     public function retrait(Request $request)
     {
-        $depot = new Depot;
-        
-        $jour = Carbon::now();
-        
-        $results = $request['client_id'];
+        $data_client = explode('|', (string) $request['client_id']);
+        $clientId = intval($data_client[0] ?? 0);
 
-        $data_client = explode('|', $results);
+        if ($erreur = $this->valider($request, [
+            'client_id' => 'required',
+            'retrait'   => 'required|integer|min:1',
+            'date'      => 'nullable|date|before_or_equal:today',
+        ], [
+            'date.before_or_equal' => "La date ne peut pas être dans le futur.",
+        ])) {
+            return $erreur;
+        }
 
-        $depots = Depot::where('client_id', $request->client_id)->sum('depot');
-        $retraits = Depot::where('client_id', $request->client_id)->sum('retrait');
+        $date = $request->filled('date') ? Carbon::parse($request->date)->toDateString() : Carbon::today()->toDateString();
+        $service = new EncoursService();
 
-        $solde = abs((intval($depots) - (intval($retraits) + intval($request->retrait))) );
+        try {
+            DB::transaction(function () use ($request, $data_client, $clientId, $date, $service) {
+                Client::where('id', $clientId)->lockForUpdate()->first();
 
-        $depot->create([
-            'user_id'=>auth()->user()->id,
-            'client_id'=>$data_client[0],
-            'nature'=>$data_client[1],
-            'sexe'=>$data_client[2],
-            'type_depot_id'=>$request->type_depot_id,
-            'date'=>$jour,
-            'retrait'=>$request->retrait,
-            'solde'=>$solde,
-        ]);
+                $disponible = $service->soldeDepot($clientId);
+
+                if (intval($request->retrait) > $disponible) {
+                    throw new MontantSuperieurEncoursException(
+                        "Le retrait demandé (" . EncoursService::fcfa($request->retrait) . ") dépasse le solde disponible du client ("
+                        . EncoursService::fcfa(max(0, $disponible)) . ")."
+                    );
+                }
+
+                Depot::create([
+                    'user_id'       => auth()->user()->id,
+                    'client_id'     => $clientId,
+                    'nature'        => $data_client[1] ?? null,
+                    'sexe'          => $data_client[2] ?? null,
+                    'type_depot_id' => $request->type_depot_id,
+                    'date'          => $date,
+                    'retrait'       => intval($request->retrait),
+                    'solde'         => $disponible - intval($request->retrait),
+                ]);
+            });
+        } catch (MontantSuperieurEncoursException $e) {
+            alert()->error('Retrait refusé', $e->getMessage());
+            return redirect()->back()->withInput();
+        }
+
         alert()->image('Retrait effectué!','Le retrait a été effectué avec succès!','assets/images/salary.png','125','125');
         return redirect()->route('depot.index');
     }

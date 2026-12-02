@@ -11,16 +11,12 @@ class Tool {
 
     public function sum_montant_par_jour($id)
     {
-        $item = Credit::find($id)->get();
-
-        return $item->sum('montant_par_jour') ?? 0;
+        return intval(optional(Credit::find($id))->montant_par_jour);
     }
 
     public function sum_frais_deblocage($id)
     {
-        $item = Credit::find($id)->get();
-
-        return $item->sum('frais_deblocage') ?? 0;
+        return intval(optional(Credit::find($id))->frais_deblocage);
     }
 
 
@@ -59,22 +55,61 @@ class Tool {
         return $item->sum('interet_jrs') ?? 0;
     }
 
+    /**
+     * Encours restant (capital + intérêts) d'un crédit.
+     * Peut être négatif si le crédit a été sur-remboursé : il n'est alors plus considéré comme en cours.
+     */
     public function encours_actualiser($id)
     {
-        $item = Recouvrement::where('credit_id', $id)->first();
+        $credit = Credit::find($id);
 
-        $encours = abs(intval($item->Credit->montant_interet ?? 1000) - (intval($this->sum_interet_jrs($id)) + intval($this->sum_recouvrement_jrs($id))));
+        if (!$credit) {
+            return 0;
+        }
 
-        return  $encours;
+        return intval($credit->montant_interet) - (intval($this->sum_interet_jrs($id)) + intval($this->sum_recouvrement_jrs($id)));
     }
 
     public function solde($id)
     {
-        $item = Recouvrement::where('credit_id', $id)->first();
+        $credit = Credit::find($id);
 
-        $solde = abs(intval($item->Credit->montant ?? 1000) - (intval($this->sum_recouvrement_jrs($id))));
+        if (!$credit) {
+            return 0;
+        }
 
-        return  $solde;
+        return intval($credit->montant) - intval($this->sum_recouvrement_jrs($id));
+    }
+
+
+    /**
+     * Variation (%) entre la valeur de la période précédente (T-1) et la période courante (T).
+     * Formule : (T - (T-1)) / (T-1) x 100. Renvoie null si T-1 = 0 (variation non calculable).
+     */
+    public static function variation($precedent, $courant): ?float
+    {
+        $precedent = (float) $precedent;
+        $courant = (float) $courant;
+
+        if ($precedent == 0.0) {
+            return $courant == 0.0 ? 0.0 : null;
+        }
+
+        return (($courant - $precedent) / abs($precedent)) * 100;
+    }
+
+    /**
+     * Variation formatée pour l'affichage dans les rapports (ex. « +12,50 % », « — » si non calculable).
+     */
+    public static function variationFormat($precedent, $courant, int $decimales = 2): string
+    {
+        $v = self::variation($precedent, $courant);
+
+        if ($v === null) {
+            return '—';
+        }
+
+        return ($v > 0 ? '+' : '') . number_format($v, $decimales, ',', ' ') . ' %';
     }
 
 

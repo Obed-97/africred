@@ -73,6 +73,25 @@
                     </ul>
                 </li>
                 @endif
+
+                @can('comptabilite.consulter')
+                <li>
+                    <a  href="javascript: void(0);" class="has-arrow waves-effect">
+                        <i class="ri-book-2-fill"></i>
+                        <span>Comptabilité</span>
+                    </a>
+                    <ul class="sub-menu" aria-expanded="false">
+                        <li><a href="{{route('comptabilite.index')}}"><i class="ri-dashboard-line"></i> Tableau de bord</a></li>
+                        <li><a href="{{route('comptabilite.journal')}}"><i class="ri-book-open-line"></i> Journal</a></li>
+                        @can('comptabilite.saisir')
+                        <li><a href="{{route('comptabilite.create')}}"><i class="ri-edit-2-line"></i> Saisie manuelle</a></li>
+                        @endcan
+                        <li><a href="{{route('comptabilite.grand_livre')}}"><i class="ri-file-list-3-line"></i> Grand livre</a></li>
+                        <li><a href="{{route('comptabilite.balance')}}"><i class="ri-scales-3-line"></i> Balance</a></li>
+                        <li><a href="{{route('comptabilite.plan')}}"><i class="ri-list-settings-line"></i> Plan comptable</a></li>
+                    </ul>
+                </li>
+                @endcan
                 
                 
                 <li>

@@ -19,7 +19,7 @@
     <div class="main-content">
         <div class="modal fade" id="staticBackdrop" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog" >
-                <form action="{{route('recouvrement.store')}}" method="POST" enctype="multipart/form-data">
+                <form action="{{route('recouvrement.store')}}" method="POST" enctype="multipart/form-data" class="js-controle-encours" data-type="recouvrement">
                     @csrf
                 <div class="modal-content">
                     <div class="modal-header">
@@ -30,12 +30,17 @@
                     </div>
 
                     <div class="modal-body">
-                        
+                        <div class="form-group ">
+                            <label>Date d'enregistrement</label>
+                            <div>
+                                <input class="form-control" type="date" name="date" id="date_recouvrement" value="{{ old('date', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>
+                            </div>
+                        </div>
                         <div class="form-group">
                             <label class="control-label">Client</label>
                             <select class="form-control select2" name="credit_id" required>
                                 @foreach ($credits as $item)
-                                <option value="{{$item->id}}|{{$item->marche_id}}|{{$item->montant_interet}}|{{$item->type_id}}" >
+                                <option value="{{$item->id}}|{{$item->marche_id}}|{{$item->montant_interet}}|{{$item->type_id}}" data-encours="{{ $item->encours($item->montant_interet) }}">
                                     {{$item->Client['nom_prenom']}} : {{number_format(($item->encours($item->montant_interet)), 0, ',', ' ')}} CFA //
                                                
                                                 @if ((\Carbon\Carbon::now() < $item->date_fin) && (\Carbon\Carbon::now()->diffInDays($item->date_fin) != 0))
@@ -99,7 +104,7 @@
         
          <div class="modal fade" id="static" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog" >
-                <form action="{{route('retrait.epargne')}}" method="POST" enctype="multipart/form-data">
+                <form action="{{route('retrait.epargne')}}" method="POST" enctype="multipart/form-data" class="js-controle-encours" data-type="retrait">
                     @csrf
                 <div class="modal-content">
                     <div class="modal-header">
@@ -114,14 +119,14 @@
                         <div class="form-group ">
                             <label>Date</label>
                             <div>
-                                <input class="form-control" type="date" name="date"  id="date" required>
+                                <input class="form-control" type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>
                             </div>
                         </div>
                         <div class="form-group">
                             <label class="control-label">Client</label>
                             <select class="form-control select2" name="credit_id" required>
                                 @foreach ($epargnes as $item)
-                                <option value="{{$item->id}}|{{$item->marche_id}}|{{$item->montant_interet}}|{{$item->type_id}}">
+                                <option value="{{$item->id}}|{{$item->marche_id}}|{{$item->montant_interet}}|{{$item->type_id}}" data-epargne="{{ $item->getEpargne($item->id) }}">
                                     {{$item->Client['nom_prenom']}} : {{number_format($item->getEpargne($item->id), 0, ',', ' ')}} CFA 
                                 </option>
                                @endforeach

@@ -70,6 +70,36 @@ class Credit extends Model
     ];
     
     
+    /**
+     * Durée de déblocage (en jours) des crédits classiques : 3 mois et 15 jours = 105 jours.
+     */
+    public static function dureeDeblocage(): int
+    {
+        return max(1, (int) config('africred.duree_deblocage_jours', 105));
+    }
+
+    public function estNanoCredit(): bool
+    {
+        return (int) $this->type_id === (int) config('africred.type_nano_credit', 2);
+    }
+
+    /**
+     * Applique la durée de déblocage réglementaire et recalcule les montants journaliers.
+     */
+    public function appliquerDureeDeblocage(): void
+    {
+        $nbre_jrs = self::dureeDeblocage();
+
+        $this->nbre_jrs = $nbre_jrs;
+        $this->montant_par_jour = intval($this->montant_interet) / $nbre_jrs;
+        $this->capital_par_jour = intval($this->montant) / $nbre_jrs;
+        $this->interet_par_jour = intval($this->interet) / $nbre_jrs;
+
+        if ($this->date_deblocage) {
+            $this->date_fin = Carbon::parse($this->date_deblocage)->addDays($nbre_jrs)->toDateString();
+        }
+    }
+
     public function Type()
     {
         return $this->belongsTo(Type::class);

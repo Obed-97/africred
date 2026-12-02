@@ -38,6 +38,8 @@ use App\Http\Controllers\MarcheController;
 use App\Http\Controllers\SecteurController;
 use App\Http\Controllers\TransfertController;
 use App\Http\Controllers\TauxController;
+use App\Http\Controllers\ComptabiliteController;
+use App\Http\Controllers\PlanComptableController;
 
 /*
 |--------------------------------------------------------------------------
@@ -148,6 +150,27 @@ Route::post('/update_password', [ProfileController::class, 'update_password'])->
 Route::get('/ab_sugu', [EtatRecouvrementController::class, 'arrete_s'])->name('ab_sugu');
 
 Route::post('/historique_credit', [HistoriqueController::class, 'hist'])->name('hist');
+
+// ---------------------------------------------------------------------
+// Comptabilité (accès contrôlé par les autorisations comptabilite.*)
+// ---------------------------------------------------------------------
+Route::prefix('comptabilite')->name('comptabilite.')->group(function () {
+    Route::get('/', [ComptabiliteController::class, 'index'])->name('index');
+    Route::get('/journal', [ComptabiliteController::class, 'journal'])->name('journal');
+    Route::get('/ecritures/nouvelle', [ComptabiliteController::class, 'create'])->name('create');
+    Route::post('/ecritures', [ComptabiliteController::class, 'store'])->name('store');
+    Route::get('/ecritures/{ecriture}', [ComptabiliteController::class, 'show'])->name('show');
+    Route::get('/ecritures/{ecriture}/modifier', [ComptabiliteController::class, 'edit'])->name('edit');
+    Route::put('/ecritures/{ecriture}', [ComptabiliteController::class, 'update'])->name('update');
+    Route::delete('/ecritures/{ecriture}', [ComptabiliteController::class, 'destroy'])->name('destroy');
+    Route::get('/grand-livre', [ComptabiliteController::class, 'grandLivre'])->name('grand_livre');
+    Route::get('/balance', [ComptabiliteController::class, 'balance'])->name('balance');
+
+    Route::get('/plan-comptable', [PlanComptableController::class, 'index'])->name('plan');
+    Route::post('/plan-comptable', [PlanComptableController::class, 'store'])->name('plan.store');
+    Route::put('/plan-comptable/{compte}', [PlanComptableController::class, 'update'])->name('plan.update');
+    Route::put('/parametrage/{parametre}', [PlanComptableController::class, 'updateParametre'])->name('parametre.update');
+});
 
 });
 
