@@ -445,6 +445,7 @@ class PlanComptableParDefaut
         ['deblocage.decouvert',        'Mise en place d\'un découvert',           'CR', '2023', '101',  true],
         ['deblocage.frais_deblocage',  'Frais de déblocage perçus',               'CR', '101',  '7029', true],
         ['deblocage.frais_carte',      'Frais de carte / droit d\'adhésion',      'CR', '101',  '7029', true],
+        ['deblocage.capital',    'Déblocage de crédit à court terme',  'CR', '2022', '101', true],
 
         // ---------- Recouvrements ----------
         ['recouvrement.capital',       'Remboursement du capital (court terme)',  'CA', '101',  '2022', true],
@@ -455,6 +456,7 @@ class PlanComptableParDefaut
         ['recouvrement.assurance',     'Assurance collectée à reverser',          'CA', '101',  '2725', true],
         ['recouvrement.penalite',      'Pénalités de retard encaissées',          'CA', '101',  '7028', true],
         ['recouvrement.retrait',       'Retrait d\'épargne ordinaire',            'CA', '2511', '101',  true],
+        ['recouvrement.capital', 'Remboursement du capital (CT)',     'CA', '101',  '2022', true],
 
         // ---------- Dépôts / Épargne ----------
         ['depot.depot',                'Dépôt sur compte ordinaire',              'EP', '101',  '2511', true],
