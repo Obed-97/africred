@@ -9,27 +9,40 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Module de comptabilité : plan comptable, journaux, schémas d'écritures,
  * écritures et lignes d'écritures. Installe aussi les données par défaut.
+ *
+ * ⚠️ Cette migration supprime puis recrée toutes les tables du module.
+ * À n'utiliser qu'en développement / réinitialisation.
  */
 return new class extends Migration
 {
     public function up()
     {
-        // Schema::create('comptes', function (Blueprint $table) {
-        //     $table->bigIncrements('id');
-        //     $table->string('numero', 20)->unique();
-        //     $table->string('libelle');
-        //     $table->unsignedTinyInteger('classe');
-        //     $table->string('type', 20)->default('mixte'); // actif, passif, charge, produit, mixte
-        //     $table->boolean('actif')->default(true);
-        //     $table->timestamps();
-        // });
+        // --- Suppression préalable (ordre inverse des dépendances) ---
+        Schema::disableForeignKeyConstraints();
+        Schema::dropIfExists('ecriture_lignes');
+        Schema::dropIfExists('ecritures');
+        Schema::dropIfExists('parametres_comptables');
+        Schema::dropIfExists('journaux');
+        Schema::dropIfExists('comptes');
+        Schema::enableForeignKeyConstraints();
 
-        // Schema::create('journaux', function (Blueprint $table) {
-        //     $table->bigIncrements('id');
-        //     $table->string('code', 10)->unique();
-        //     $table->string('libelle');
-        //     $table->timestamps();
-        // });
+        // --- Recréation ---
+        Schema::create('comptes', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('numero', 20)->unique();
+            $table->string('libelle');
+            $table->unsignedTinyInteger('classe');
+            $table->string('type', 20)->default('mixte'); // actif, passif, charge, produit, mixte
+            $table->boolean('actif')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('journaux', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('code', 10)->unique();
+            $table->string('libelle');
+            $table->timestamps();
+        });
 
         Schema::create('parametres_comptables', function (Blueprint $table) {
             $table->bigIncrements('id');
@@ -75,6 +88,7 @@ return new class extends Migration
             $table->index('compte_id');
         });
 
+        // --- Données par défaut ---
         $now = now();
 
         DB::table('comptes')->insert(array_map(fn ($c) => [
@@ -95,10 +109,12 @@ return new class extends Migration
 
     public function down()
     {
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('ecriture_lignes');
         Schema::dropIfExists('ecritures');
         Schema::dropIfExists('parametres_comptables');
         Schema::dropIfExists('journaux');
         Schema::dropIfExists('comptes');
+        Schema::enableForeignKeyConstraints();
     }
 };
