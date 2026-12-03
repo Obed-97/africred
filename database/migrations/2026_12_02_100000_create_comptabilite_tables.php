@@ -14,15 +14,15 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::create('comptes', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->string('numero', 20)->unique();
-            $table->string('libelle');
-            $table->unsignedTinyInteger('classe');
-            $table->string('type', 20)->default('mixte'); // actif, passif, charge, produit, mixte
-            $table->boolean('actif')->default(true);
-            $table->timestamps();
-        });
+        // Schema::create('comptes', function (Blueprint $table) {
+        //     $table->bigIncrements('id');
+        //     $table->string('numero', 20)->unique();
+        //     $table->string('libelle');
+        //     $table->unsignedTinyInteger('classe');
+        //     $table->string('type', 20)->default('mixte'); // actif, passif, charge, produit, mixte
+        //     $table->boolean('actif')->default(true);
+        //     $table->timestamps();
+        // });
 
         Schema::create('journaux', function (Blueprint $table) {
             $table->bigIncrements('id');
