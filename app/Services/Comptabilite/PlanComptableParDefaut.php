@@ -13,36 +13,45 @@ namespace App\Services\Comptabilite;
 class PlanComptableParDefaut
 {
     public const COMPTES = [
-        // Classe 1 — Trésorerie et opérations avec les institutions financières
-        ['101', 'Caisse', 1, 'actif'],
-        ['102', 'Banques et correspondants', 1, 'actif'],
-        // Classe 2 — Opérations avec les membres, bénéficiaires ou clients
-        ['201', 'Crédits ordinaires à court terme', 2, 'actif'],
-        ['205', 'Nano-crédits', 2, 'actif'],
-        ['209', 'Créances en souffrance', 2, 'actif'],
-        ['251', 'Épargne des membres liée au crédit', 2, 'passif'],
-        ['252', 'Épargne libre et tontine (Épargne plus)', 2, 'passif'],
-        // Classe 3 — Opérations diverses
-        ['371', 'Assurances collectées à reverser', 3, 'passif'],
-        ['381', 'Comptes d\'attente', 3, 'mixte'],
-        // Classe 4 — Valeurs immobilisées
-        ['401', 'Immobilisations corporelles', 4, 'actif'],
-        // Classe 5 — Provisions, fonds propres et assimilés
-        ['501', 'Capital / dotations', 5, 'passif'],
-        ['511', 'Report à nouveau', 5, 'passif'],
+        // Classe 1 — Trésorerie / Caisse
+        ['10112100', 'CAISSE DE DEPENSE', 1, 'actif'],
+        ['10110030', 'CAISSE NANO-CREDIT', 1, 'actif'],
+
+        // Classe 2 — Opérations avec les membres / bénéficiaires
+        ['20221200', 'CREDIT A.C.T de 6 à 12 MOIS ANCIENS BENEFICIAIRES', 2, 'actif'],
+        ['20221100', 'NANO-CREDIT de 0 à 6 MOIS AU MOINS', 2, 'actif'],
+        ['25111000', 'COMPTE DE DEPOT A TERME SORO SEWA', 2, 'passif'],
+        ['25116000', 'COMPTE EPARGNE ANCIENS DEPOSANTS', 2, 'passif'],
+
+        // Classe 3 — Opérations diverses / fournisseurs
+        ['33212000', 'FOURNISSEURS D\'INVESTISSEMENT CREDITEURS', 3, 'passif'],
+
+        // Classe 4 — Valeurs immobilisées / comptes de tiers
+        ['44123000', 'PAIEMENT DES ANCIENS DEPOSANTS', 4, 'passif'],
+        ['44124000', 'FRAIS DIVERS D\'ETABLISSEMENT', 4, 'charge'],
+        ['44213400', 'MATERIEL ET MOBILIER DE BUREAU', 4, 'actif'],
+
+        // Classe 5 — Capitaux propres
+        ['57110000', 'CAPITAL', 5, 'passif'],
+
         // Classe 6 — Charges
-        ['601', 'Charges d\'intérêts', 6, 'charge'],
-        ['605', 'Frais financiers et bancaires', 6, 'charge'],
-        ['621', 'Frais de personnel', 6, 'charge'],
-        ['631', 'Frais de déplacement', 6, 'charge'],
-        ['632', 'Autres charges externes', 6, 'charge'],
-        ['671', 'Pertes sur créances irrécouvrables', 6, 'charge'],
+        ['61161000', 'ACHAT DE FOURNITURE NON STOCKABLE', 6, 'charge'],
+        ['61162100', 'EAU SOMAGEP', 6, 'charge'],
+        ['61162200', 'ELECTRICITE', 6, 'charge'],
+        ['62120000', 'LOYER', 6, 'charge'],
+        ['62140000', 'ENTRETIEN ET REPARATION', 6, 'charge'],
+        ['62220000', 'REMUNERATION HONORAIRES', 6, 'charge'],
+        ['62240000', 'TRANSPORT DES BIENS/LIVRAISON', 6, 'charge'],
+        ['62280000', 'DIVERS', 6, 'charge'],
+        ['62320000', 'INDEMNITE DES FONCTIONS VERSEES', 6, 'charge'],
+        ['62332000', 'TRANSPORT/PERSONNEL', 6, 'charge'],
+        ['62334000', 'TELEPHONE', 6, 'charge'],
+        ['62335000', 'CARBURANT', 6, 'charge'],
+
         // Classe 7 — Produits
-        ['702', 'Intérêts sur crédits', 7, 'produit'],
-        ['705', 'Commissions et frais de déblocage', 7, 'produit'],
-        ['706', 'Frais de carte et d\'adhésion', 7, 'produit'],
-        ['707', 'Pénalités de retard', 7, 'produit'],
-        ['708', 'Autres produits', 7, 'produit'],
+        ['70212000', 'INTERET SUR CREDIT A COURT TERME', 7, 'produit'],
+        ['70291000', 'FRAIS DE CARTE - DROIT D\'ADHESION', 7, 'produit'],
+        ['70293000', 'COMMISSION-FRAIS DE DEBLOCAGE', 7, 'produit'],
     ];
 
     public const JOURNAUX = [
@@ -57,31 +66,43 @@ class PlanComptableParDefaut
      * [opération, libellé, journal, compte débit, compte crédit, actif]
      */
     public const SCHEMAS = [
-        ['deblocage.capital',          'Déblocage de crédit',                    'CR', '201', '101', true],
-        ['deblocage.capital_nano',     'Déblocage de nano-crédit',               'CR', '205', '101', true],
-        ['deblocage.frais_deblocage',  'Frais de déblocage perçus',              'CR', '101', '705', true],
-        ['deblocage.frais_carte',      'Frais de carte perçus',                  'CR', '101', '706', true],
-        ['recouvrement.capital',       'Remboursement du capital',               'CA', '101', '201', true],
-        ['recouvrement.capital_nano',  'Remboursement du capital (nano-crédit)', 'CA', '101', '205', true],
-        ['recouvrement.interet',       'Intérêts encaissés',                     'CA', '101', '702', true],
-        ['recouvrement.epargne',       'Épargne collectée',                      'CA', '101', '251', true],
-        ['recouvrement.assurance',     'Assurance collectée',                    'CA', '101', '371', true],
-        ['recouvrement.penalite',      'Pénalités encaissées',                   'CA', '101', '707', true],
-        ['recouvrement.retrait',       'Retrait d\'épargne',                     'CA', '251', '101', true],
-        ['depot.depot',                'Dépôt Épargne plus',                     'EP', '101', '252', true],
-        ['depot.retrait',              'Retrait Épargne plus',                   'EP', '252', '101', true],
-        ['credit.perte',               'Passage en perte (capital restant dû)',  'OD', '671', '201', true],
-        ['banque.depot',               'Versement de la caisse en banque',       'BQ', '102', '101', true],
-        ['banque.retrait',             'Retrait bancaire vers la caisse',        'BQ', '101', '102', true],
-        ['encaissement.injection_capital',       'Injection de capital',         'CA', '101', '501', true],
-        ['encaissement.autres',                  'Autres encaissements',         'CA', '101', '708', true],
+        // --- Déblocages de crédit ---
+        ['deblocage.capital',          'Déblocage de crédit',                    'CR', '20221200', '10112100', true],
+        ['deblocage.capital_nano',     'Déblocage de nano-crédit',               'CR', '20221100', '10110030', true],
+        ['deblocage.frais_deblocage',  'Frais de déblocage perçus',              'CR', '10112100', '70293000', true],
+        ['deblocage.frais_carte',      'Frais de carte perçus',                  'CR', '10112100', '70291000', true],
+
+        // --- Recouvrements ---
+        ['recouvrement.capital',       'Remboursement du capital',               'CA', '10112100', '20221200', true],
+        ['recouvrement.capital_nano',  'Remboursement du capital (nano-crédit)', 'CA', '10110030', '20221100', true],
+        ['recouvrement.interet',       'Intérêts encaissés',                     'CA', '10112100', '70212000', true],
+        ['recouvrement.epargne',       'Épargne collectée',                      'CA', '10112100', '25116000', true],
+        ['recouvrement.assurance',     'Assurance collectée',                    'CA', '10112100', '33212000', true],
+        ['recouvrement.penalite',      'Pénalités encaissées',                   'CA', '10112100', '70212000', true],
+        ['recouvrement.retrait',       'Retrait d\'épargne',                     'CA', '25116000', '10112100', true],
+
+        // --- Dépôts / Épargne ---
+        ['depot.depot',                'Dépôt Épargne plus',                     'EP', '10112100', '25111000', true],
+        ['depot.retrait',              'Retrait Épargne plus',                   'EP', '25111000', '10112100', true],
+
+        // --- Pertes ---
+        ['credit.perte',               'Passage en perte (capital restant dû)',  'OD', '62280000', '20221200', true],
+
+        // --- Banque ---
+        ['banque.depot',               'Versement de la caisse en banque',       'BQ', '10200000', '10112100', true],
+        ['banque.retrait',             'Retrait bancaire vers la caisse',        'BQ', '10112100', '10200000', true],
+
+        // --- Encaissements divers ---
+        ['encaissement.injection_capital',       'Injection de capital',         'CA', '10112100', '57110000', true],
+        ['encaissement.autres',                  'Autres encaissements',         'CA', '10112100', '70212000', true],
+
         // Désactivés par défaut : déjà comptabilisés via les recouvrements / déblocages / retraits
-        ['encaissement.recouvrement_journalier', 'Recouvrement journalier (récapitulatif de caisse)', 'CA', '101', '381', false],
-        ['decaissement.frais_financier',   'Frais financiers',                   'CA', '605', '101', true],
-        ['decaissement.frais_deplacement', 'Frais de déplacement',               'CA', '631', '101', true],
-        ['decaissement.frais_personnel',   'Frais de personnel',                 'CA', '621', '101', true],
-        ['decaissement.autres_charges',    'Autres charges externes',            'CA', '632', '101', true],
-        ['decaissement.deblocage',         'Déblocage (récapitulatif de caisse)', 'CA', '381', '101', false],
-        ['decaissement.retraits_clients',  'Retraits clients (récapitulatif de caisse)', 'CA', '381', '101', false],
+        ['encaissement.recouvrement_journalier', 'Recouvrement journalier (récapitulatif de caisse)', 'CA', '10112100', '44124000', false],
+        ['decaissement.frais_financier',   'Frais financiers',                   'CA', '61161000', '10112100', true],
+        ['decaissement.frais_deplacement', 'Frais de déplacement',               'CA', '62240000', '10112100', true],
+        ['decaissement.frais_personnel',   'Frais de personnel',                 'CA', '62220000', '10112100', true],
+        ['decaissement.autres_charges',    'Autres charges externes',            'CA', '62280000', '10112100', true],
+        ['decaissement.deblocage',         'Déblocage (récapitulatif de caisse)', 'CA', '44124000', '10112100', false],
+        ['decaissement.retraits_clients',  'Retraits clients (récapitulatif de caisse)', 'CA', '44124000', '10112100', false],
     ];
 }
