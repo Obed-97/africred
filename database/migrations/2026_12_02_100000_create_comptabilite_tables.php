@@ -24,12 +24,12 @@ return new class extends Migration
         //     $table->timestamps();
         // });
 
-        Schema::create('journaux', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->string('code', 10)->unique();
-            $table->string('libelle');
-            $table->timestamps();
-        });
+        // Schema::create('journaux', function (Blueprint $table) {
+        //     $table->bigIncrements('id');
+        //     $table->string('code', 10)->unique();
+        //     $table->string('libelle');
+        //     $table->timestamps();
+        // });
 
         Schema::create('parametres_comptables', function (Blueprint $table) {
             $table->bigIncrements('id');
