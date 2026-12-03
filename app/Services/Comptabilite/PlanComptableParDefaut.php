@@ -117,6 +117,7 @@ class PlanComptableParDefaut
         ['2022',  'Crédits ordinaires', 2, 'actif'],
         ['2023',  'Découverts', 2, 'actif'],
         ['20227', 'Créances rattachées (crédits à court terme)', 2, 'actif'],
+        ['20228', 'Crédits ordinaires — nano-crédits', 2, 'actif'],
 
         ['203',   'Crédits à moyen terme', 2, 'actif'],
         ['2031',  'Crédits à moyen terme', 2, 'actif'],
@@ -445,7 +446,7 @@ class PlanComptableParDefaut
         ['deblocage.decouvert',        'Mise en place d\'un découvert',           'CR', '2023', '101',  true],
         ['deblocage.frais_deblocage',  'Frais de déblocage perçus',               'CR', '101',  '7029', true],
         ['deblocage.frais_carte',      'Frais de carte / droit d\'adhésion',      'CR', '101',  '7029', true],
-
+        ['deblocage.capital_nano',    'Déblocage de nano-crédit',   'CR', '20228', '101', true],
         // ---------- Recouvrements ----------
         ['recouvrement.capital',       'Remboursement du capital (court terme)',  'CA', '101',  '2022', true],
         ['recouvrement.capital_moyen', 'Remboursement du capital (moyen terme)',  'CA', '101',  '2031', true],
@@ -455,8 +456,7 @@ class PlanComptableParDefaut
         ['recouvrement.assurance',     'Assurance collectée à reverser',          'CA', '101',  '2725', true],
         ['recouvrement.penalite',      'Pénalités de retard encaissées',          'CA', '101',  '7028', true],
         ['recouvrement.retrait',       'Retrait d\'épargne ordinaire',            'CA', '2511', '101',  true],
-        ['recouvrement.capital', 'Remboursement du capital (CT)',     'CA', '101',  '2022', true],
-
+        ['recouvrement.capital_nano', 'Remboursement nano-crédit',  'CA', '101',   '20228', true],
         // ---------- Dépôts / Épargne ----------
         ['depot.depot',                'Dépôt sur compte ordinaire',              'EP', '101',  '2511', true],
         ['depot.retrait',              'Retrait du compte ordinaire',             'EP', '2511', '101',  true],
